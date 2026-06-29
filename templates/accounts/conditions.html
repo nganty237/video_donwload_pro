@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Conditions d'utilisation - VideoDL Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4"><i class="bi bi-file-earmark-text"></i> Conditions d'utilisation</h2>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>1. Objet du service</h5>
+                <p>VideoDL Pro est un outil de telechargement video a usage personnel. L'utilisateur s'engage a respecter les droits d'auteur et la legislation en vigueur.</p>
+
+                <h5>2. Plateformes supportees</h5>
+                <p>Les plateformes autorisees sont : YouTube, LinkedIn, Instagram. Toute tentative de telechargement depuis une plateforme non autorisee sera rejetee.</p>
+
+                <h5>3. Quotas</h5>
+                <p>Les utilisateurs gratuits disposent de quotas quotidiens. Les utilisateurs premium beneficient de limites accrues.</p>
+
+                <h5>4. Donnees personnelles</h5>
+                <p>Nous collectons uniquement les donnees necessaires au fonctionnement du service. Consultez notre <a href="{% url 'accounts:page-rgpd' %}">politique RGPD</a>.</p>
+
+                <h5>5. Responsabilite</h5>
+                <p>L'utilisateur est seul responsable de l'utilisation des contenus telecharges. VideoDL Pro ne saurait etre tenu responsable d'un usage contraire a la loi.</p>
+
+                <h5>6. Acceptation</h5>
+                <p>L'utilisation du service implique l'acceptation des presentes conditions.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

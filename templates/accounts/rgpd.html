@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}RGPD - VideoDL Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4"><i class="bi bi-shield-check"></i> Protection des donnees (RGPD)</h2>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5><i class="bi bi-1-circle"></i> Droit d'acces (Art. 15)</h5>
+                <p>Vous avez le droit d'obtenir une copie de toutes les donnees personnelles que nous detenons vous concernant.</p>
+                <a href="{% url 'accounts:page-exporter' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-download"></i> Exporter mes donnees
+                </a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5><i class="bi bi-2-circle"></i> Droit de rectification (Art. 16)</h5>
+                <p>Vous pouvez modifier vos informations personnelles a tout moment depuis votre profil.</p>
+                <a href="{% url 'accounts:page-profil' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-pencil"></i> Modifier mon profil
+                </a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5><i class="bi bi-3-circle"></i> Droit a l'effacement (Art. 17)</h5>
+                <p>Vous pouvez demander la suppression de votre compte et de toutes vos donnees associees.</p>
+                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    <i class="bi bi-trash"></i> Supprimer mon compte
+                </button>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5><i class="bi bi-4-circle"></i> Consentement aux cookies (Art. 7)</h5>
+                <p>Vous pouvez a tout moment modifier votre consentement concernant l'utilisation des cookies.</p>
+                <button class="btn btn-outline-warning btn-sm" onclick="location.reload();">
+                    <i class="bi bi-cookie"></i> Gerer mes preferences cookies
+                </button>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5><i class="bi bi-5-circle"></i> Portabilite des donnees (Art. 20)</h5>
+                <p>Vos donnees sont exportees au format JSON, facilement portables vers un autre service.</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5><i class="bi bi-6-circle"></i> Journal d'audit</h5>
+                <p>Toutes vos actions sensibles (connexion, telechargement, suppression) sont enregistrees dans un journal d'audit.</p>
+            </div>
+        </div>
+
+        <!-- Modal suppression -->
+        <div class="modal fade" id="deleteModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" action="{% url 'accounts:supprimer-compte' %}">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h5 class="modal-title">Confirmer la suppression</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="text-danger">Cette action est <strong>irreversible</strong>.</p>
+                            <p>Tapez <strong>SUPPRIMER</strong> pour confirmer :</p>
+                            <input type="text" name="confirm" class="form-control" placeholder="SUPPRIMER" required pattern="SUPPRIMER">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-danger">Supprimer definitivement</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}VideoDL Pro - Quiz{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4"><i class="bi bi-question-circle"></i> Generer un quiz</h2>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form id="quiz-form" method="post" action="{% url 'ai:generer-quiz' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="url" class="form-label">URL de la video</label>
+                        <input type="url" class="form-control" id="url" name="url" placeholder="https://www.youtube.com/watch?v=..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="nb_questions" class="form-label">Nombre de questions</label>
+                        <input type="number" class="form-control" id="nb_questions" name="nb_questions" min="3" max="20" value="5">
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-question-circle"></i> Generer le quiz</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}VideoDL Pro - Accueil{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 text-center">
+        <h1 class="display-4 mb-4">
+            <i class="bi bi-download text-primary"></i> VideoDL Pro
+        </h1>
+        <p class="lead text-muted mb-5">
+            Telechargez, transcrivez et resumez vos videos YouTube, LinkedIn et Instagram en un clic.
+        </p>
+
+        {% if user.is_authenticated %}
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <a href="{% url 'downloader:page-lancer' %}" class="card text-decoration-none h-100 shadow-sm feature-card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-cloud-download fs-1 text-primary"></i>
+                        <h5 class="card-title mt-2">Telecharger</h5>
+                        <p class="card-text text-muted">Videos et audio depuis YouTube, LinkedIn, Instagram</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'ai:page-transcrire' %}" class="card text-decoration-none h-100 shadow-sm feature-card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-file-text fs-1 text-success"></i>
+                        <h5 class="card-title mt-2">Transcrire</h5>
+                        <p class="card-text text-muted">Transcription automatique en Francais, Anglais</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'ai:page-resumer' %}" class="card text-decoration-none h-100 shadow-sm feature-card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-book fs-1 text-warning"></i>
+                        <h5 class="card-title mt-2">Resumer</h5>
+                        <p class="card-text text-muted">Resumes intelligents generes par IA</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <a href="{% url 'ai:page-qa' %}" class="card text-decoration-none h-100 shadow-sm feature-card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-chat-dots fs-1 text-info"></i>
+                        <h5 class="card-title mt-2">Questions & Reponses</h5>
+                        <p class="card-text text-muted">Posez des questions sur le contenu de vos videos</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a href="{% url 'ai:page-quiz' %}" class="card text-decoration-none h-100 shadow-sm feature-card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-question-circle fs-1 text-danger"></i>
+                        <h5 class="card-title mt-2">Quiz</h5>
+                        <p class="card-text text-muted">Generez des quiz a partir de vos videos</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="mb-5">
+            <a href="{% url 'account_login' %}" class="btn btn-primary btn-lg me-3">
+                <i class="bi bi-google"></i> Connexion avec Google
+            </a>
+            <a href="{% url 'account_signup' %}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-person-plus"></i> Creer un compte
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-lightning fs-1 text-warning"></i>
+                        <h5 class="mt-2">Rapide</h5>
+                        <p class="text-muted">Telechargement rapide via Celery + yt-dlp</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-shield-check fs-1 text-success"></i>
+                        <h5 class="mt-2">Securise</h5>
+                        <p class="text-muted">Conforme RGPD, OWASP Top 10</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-robot fs-1 text-info"></i>
+                        <h5 class="mt-2">IA integree</h5>
+                        <p class="text-muted">Transcription, resume, Q&A par IA</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

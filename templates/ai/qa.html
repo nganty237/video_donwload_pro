@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}VideoDL Pro - Q&A{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4"><i class="bi bi-chat-dots"></i> Questions / Reponses</h2>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form id="qa-form" method="post" action="{% url 'ai:qa' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="url" class="form-label">URL de la video</label>
+                        <input type="url" class="form-control" id="url" name="url" placeholder="https://www.youtube.com/watch?v=..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="question" class="form-label">Votre question</label>
+                        <textarea class="form-control" id="question" name="question" rows="3" placeholder="Posez une question sur le contenu de la video..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-info"><i class="bi bi-chat-dots"></i> Poser la question</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

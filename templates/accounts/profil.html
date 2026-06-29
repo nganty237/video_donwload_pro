@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Mon profil - VideoDL Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h2 class="mb-4"><i class="bi bi-person-circle"></i> Mon profil</h2>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar }}" alt="Avatar" class="rounded-circle" width="80" height="80">
+                    {% else %}
+                    <i class="bi bi-person-circle text-muted" style="font-size: 4rem;"></i>
+                    {% endif %}
+                </div>
+                <table class="table table-borderless mb-0">
+                    <tr><th>Nom d'utilisateur</th><td>{{ user.username }}</td></tr>
+                    <tr><th>Email</th><td>{{ user.email }}</td></tr>
+                    <tr><th>Membre depuis</th><td>{{ user.created_at|date:"d/m/Y" }}</td></tr>
+                    <tr>
+                        <th>Abonnement</th>
+                        <td>
+                            {% if user.has_premium %}
+                            <span class="badge bg-warning text-dark">
+                                <i class="bi bi-star"></i> Premium
+                                {% if user.premium_expires %}
+                                (exp. {{ user.premium_expires|date:"d/m/Y" }})
+                                {% endif %}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">Gratuit</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Actions RGPD -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-shield-exclamation"></i> Zone RGPD
+            </div>
+            <div class="card-body">
+                <a href="{% url 'accounts:page-exporter' %}" class="btn btn-outline-primary btn-sm me-2 mb-2">
+                    <i class="bi bi-download"></i>Exporter mes donnees
+                </a>
+                <a href="{% url 'accounts:page-historique' %}" class="btn btn-outline-secondary btn-sm me-2 mb-2">
+                    <i class="bi bi-clock-history"></i>Mon historique
+                </a>
+                <button type="button" class="btn btn-outline-danger btn-sm mb-2" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    <i class="bi bi-trash"></i>Supprimer mon compte
+                </button>
+            </div>
+        </div>
+
+        <!-- Delete confirmation modal -->
+        <div class="modal fade" id="deleteModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" action="{% url 'accounts:supprimer-compte' %}">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h5 class="modal-title">Confirmer la suppression</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="text-danger">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Cette action est <strong>irreversible</strong>. Toutes vos donnees seront supprimees.
+                            </p>
+                            <p>Tapez <strong>SUPPRIMER</strong> pour confirmer :</p>
+                            <input type="text" name="confirm" class="form-control" placeholder="SUPPRIMER" required pattern="SUPPRIMER">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-danger">Supprimer definitivement</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+# Environnement virtuel
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Variables d'environnement (JAMAIS commit .env !)
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/*.log
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Downloads temporaires
+media/temp_subs/
+media/downloads/
+
+# Static collecte (Django collectstatic)
+staticfiles/
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# mypy / pyright
+.mypy_cache/
+.pyright/
+
+# Outils tiers / OpenClaude / pytest
+.openclaude/
+.pytest_cache/
+.cache/
+

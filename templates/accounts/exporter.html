@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Exporter mes donnees - VideoDL Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h2 class="mb-4"><i class="bi bi-download"></i> Exporter mes donnees</h2>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p>Conformement au <strong>RGPD Art. 20</strong> (droit a la portabilite), vous pouvez exporter toutes vos donnees personnelles au format JSON.</p>
+
+                <p>Ce fichier contiendra :</p>
+                <ul>
+                    <li>Vos informations de profil</li>
+                    <li>Votre historique de telechargements</li>
+                    <li>Vos transcriptions et resumes</li>
+                    <li>Votre journal d'audit</li>
+                </ul>
+
+                <hr>
+
+                <form method="post" action="{% url 'accounts:exporter-donnees' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-file-earmark-arrow-down"></i> Telecharger mes donnees (JSON)
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="{% url 'accounts:page-rgpd' %}" class="text-decoration-none">
+                <i class="bi bi-arrow-left"></i> Retour a la page RGPD
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

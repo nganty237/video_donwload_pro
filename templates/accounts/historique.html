@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Mon historique - VideoDL Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4"><i class="bi bi-clock-history"></i> Mon historique</h2>
+
+        {% if historique %}
+        <div class="table-responsive">
+            <table class="table table-hover shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Video</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in historique %}
+                    <tr>
+                        <td>{{ h.video_title|default:"Inconnu" }}</td>
+                        <td>
+                            {% if h.status == 'success' %}
+                            <span class="badge bg-success">Reussi</span>
+                            {% elif h.status == 'failed' %}
+                            <span class="badge bg-danger">Echoue</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ h.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ h.created_at|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucun telechargement dans votre historique.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
