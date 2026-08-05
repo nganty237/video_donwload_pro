@@ -31,47 +31,55 @@ def telecharger_video(url: str, quality: str, media_type: str, output_dir: str) 
     """
     os.makedirs(output_dir, exist_ok=True)
 
-    # Format selon le type
+    ffmpeg_dir = os.path.join(settings.BASE_DIR, 'ffmpeg_bin')
+    if ffmpeg_dir not in os.environ.get('PATH', ''):
+        os.environ['PATH'] = ffmpeg_dir + os.pathsep + os.environ.get('PATH', '')
+
+    outtmpl = os.path.join(output_dir, '%(title).50s.%(ext)s')
+
     if media_type == 'audio':
         format_spec = 'bestaudio/best'
-        outtmpl = os.path.join(output_dir, '%(title).50s.%(ext)s')
-        postprocessors = [{
-            'key': 'FFmpegExtractAudio',
-            'preferredcodec': 'mp3',
-            'preferredquality': '192',
-        }]
+        ydl_opts = {
+            'format': format_spec,
+            'outtmpl': outtmpl,
+            'postprocessors': [{
+                'key': 'FFmpegExtractAudio',
+                'preferredcodec': 'mp3',
+                'preferredquality': '192',
+            }],
+            'quiet': True,
+            'no_warnings': True,
+            'ffmpeg_location': os.path.join(ffmpeg_dir, 'ffmpeg.exe'),
+        }
     else:
-        # Si qualite = "best", pas de filtre height
         q = quality.replace('p', '')
         if q == 'best' or not q.isdigit():
             format_spec = 'bestvideo+bestaudio/best'
         else:
             format_spec = f'bestvideo[height<={q}]+bestaudio/best[height<={q}]/best'
-        outtmpl = os.path.join(output_dir, '%(title).50s.%(ext)s')
-        postprocessors = [{
-            'key': 'FFmpegVideoConvertor',
-            'preferedformat': 'mp4',
-        }]
 
-    ydl_opts = {
-        'format': format_spec,
-        'outtmpl': outtmpl,
-        'postprocessors': postprocessors,
-        'quiet': True,
-        'no_warnings': True,
-        'ffmpeg_location': os.path.join(settings.BASE_DIR, 'ffmpeg_bin'),
-    }
+        ydl_opts = {
+            'format': format_spec,
+            'merge_output_format': 'mp4',
+            'outtmpl': outtmpl,
+            'quiet': True,
+            'no_warnings': True,
+            'ffmpeg_location': os.path.join(ffmpeg_dir, 'ffmpeg.exe'),
+        }
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=True)
             title = info.get('title', 'Video sans titre')
-            # Trouver le fichier telecharge
-            filename = ydl.prepare_filename(info)
-            if media_type == 'audio':
-                filename = filename.rsplit('.', 1)[0] + '.mp3'
-            elif filename.endswith('.webm'):
-                filename = filename.rsplit('.', 1)[0] + '.mp4'
+            # Trouver le fichier reellement telecharge sur le disque dans le dossier
+            predicted_filename = ydl.prepare_filename(info)
+            target_dir = os.path.dirname(predicted_filename)
+            filename = predicted_filename
+
+            if os.path.exists(target_dir):
+                fichiers_locaux = [f for f in os.listdir(target_dir) if not f.endswith('.part')]
+                if fichiers_locaux:
+                    filename = os.path.join(target_dir, fichiers_locaux[0])
 
             # Stocker un chemin relatif a MEDIA_ROOT pour portabilite s'il se trouve dans MEDIA_ROOT
             media_root_str = str(settings.MEDIA_ROOT)

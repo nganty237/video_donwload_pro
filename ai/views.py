@@ -36,11 +36,14 @@ def _obtenir_video(user, data):
     elif url:
         if not valider_url(url):
             return None, 'URL non autorisee. Plateformes supportees : YouTube, LinkedIn, Instagram.', status.HTTP_400_BAD_REQUEST
-        video, _ = Video.objects.get_or_create(
-            user=user,
-            url=url,
-            defaults={'platform': detecter_plateforme(url), 'file_token': uuid.uuid4()}
-        )
+        video = Video.objects.filter(user=user, url=url).first()
+        if not video:
+            video = Video.objects.create(
+                user=user,
+                url=url,
+                platform=detecter_plateforme(url),
+                file_token=uuid.uuid4()
+            )
         return video, None, status.HTTP_200_OK
     return None, 'Veuillez indiquer un ID de video ou une URL.', status.HTTP_400_BAD_REQUEST
 
@@ -223,13 +226,33 @@ def resultat_transcription(request, video_id):
     """GET /api/transcribe/<video_id>/result/ - Recupere le resultat."""
     try:
         transcription = Transcription.objects.get(video_id=video_id)
+        if transcription.text and transcription.text.startswith("Erreur"):
+            return Response({'erreur': transcription.text})
         return Response({
             'text': transcription.text,
             'source': transcription.source,
             'langue': transcription.langue,
         })
     except Transcription.DoesNotExist:
-        # Verifier si tache en cours
+        try:
+            video = Video.objects.get(id=video_id, user=request.user)
+            return Response({'status': video.status}, status=status.HTTP_202_ACCEPTED)
+        except Video.DoesNotExist:
+            return Response({'erreur': 'Non trouve.'}, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def resultat_resume(request, video_id):
+    """GET /api/ai/summarize/<video_id>/result/ - Recupere le resume."""
+    try:
+        summary = Summary.objects.get(video_id=video_id)
+        if summary.text and summary.text.startswith("Erreur"):
+            return Response({'erreur': summary.text})
+        return Response({
+            'text': summary.text,
+        })
+    except Summary.DoesNotExist:
         try:
             video = Video.objects.get(id=video_id, user=request.user)
             return Response({'status': video.status}, status=status.HTTP_202_ACCEPTED)

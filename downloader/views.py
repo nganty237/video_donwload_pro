@@ -79,6 +79,7 @@ def statut_telechargement(request, video_id):
         'video_id': video.id,
         'title': video.title,
         'status': video.status,
+        'file_token': str(video.file_token) if video.file_token else None,
         'error_message': video.error_message,
     })
 
@@ -98,6 +99,13 @@ def fichier_telecharge(request, file_token):
     from django.http import FileResponse
     import os
     chemin = os.path.join(settings.MEDIA_ROOT, video.file_path)
+    dossier = os.path.dirname(chemin)
+
+    if not os.path.exists(chemin) and os.path.exists(dossier):
+        fichiers = [f for f in os.listdir(dossier) if not f.endswith('.part')]
+        if fichiers:
+            chemin = os.path.join(dossier, fichiers[0])
+
     if not os.path.exists(chemin):
         return Response({'erreur': 'Fichier introuvable sur le serveur.'}, status=status.HTTP_404_NOT_FOUND)
 

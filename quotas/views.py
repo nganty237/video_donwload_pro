@@ -21,7 +21,7 @@ def mes_quotas(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def recompense_pub(request):
-    """POST /api/quotas/reward-ad/ - Accorde +1 credit apres pub video reward."""
+    """POST /api/quotas/reward-ad/ - Accorde +1 credit apres pub video reward (max 3)."""
     feature = request.data.get('feature')
     features_valides = ['downloads', 'transcriptions', 'summaries', 'quizzes', 'qa']
 
@@ -32,9 +32,6 @@ def recompense_pub(request):
         )
 
     reward_type = request.data.get('reward_type', 'video_reward')
-    quotas = ajouter_credit_pub(request.user, feature, reward_type)
+    res = ajouter_credit_pub(request.user, feature, reward_type)
 
-    return Response({
-        'message': f'+1 credit pour {feature} !',
-        'quotas': quotas,
-    }, status=status.HTTP_200_OK)
+    return Response(res, status=status.HTTP_200_OK)

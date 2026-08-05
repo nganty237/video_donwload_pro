@@ -58,7 +58,7 @@ def consommer_quota(user, feature: str, quantite: int = 1):
 
 def ajouter_credit_pub(user, feature: str, reward_type: str = 'video_reward') -> dict:
     """Ajoute un credit apres visionnage d'une pub.
-    Retourne les quotas mis a jour.
+    Ne depasse jamais le plafond de 3 credits.
     """
     quota = get_or_create_quota(user)
     mapping = {
@@ -69,22 +69,33 @@ def ajouter_credit_pub(user, feature: str, reward_type: str = 'video_reward') ->
         'qa': 'qa_remaining',
     }
 
-    # Credits bonus par type de pub
-    credits_ajoutes = 1 if reward_type == 'video_reward' else 1
-
+    MAX_CREDITS = 3
     champ = mapping.get(feature)
+    ajoute = False
+    message = ""
+
     if champ:
         valeur_actuelle = getattr(quota, champ)
-        setattr(quota, champ, valeur_actuelle + credits_ajoutes)
-        quota.save()
+        if valeur_actuelle >= MAX_CREDITS:
+            message = f"Vous possédez déjà le maximum de {MAX_CREDITS} crédits. Utilisez vos crédits actuels avant d'en obtenir d'autres."
+        else:
+            nouvelle_valeur = min(MAX_CREDITS, valeur_actuelle + 1)
+            setattr(quota, champ, nouvelle_valeur)
+            quota.save()
+            ajoute = True
+            message = f"+1 crédit ajouté ! Vous avez maintenant {nouvelle_valeur}/{MAX_CREDITS} crédits."
 
-    AdReward.objects.create(
-        user=user,
-        feature=feature,
-        reward_type=reward_type,
-    )
+            AdReward.objects.create(
+                user=user,
+                feature=feature,
+                reward_type=reward_type,
+            )
 
-    return quota_dict(quota)
+    return {
+        'message': message,
+        'ajoute': ajoute,
+        'quotas': quota_dict(quota)
+    }
 
 
 def quota_dict(quota) -> dict:
