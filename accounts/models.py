@@ -44,10 +44,9 @@ class User(AbstractUser):
         if not self.is_premium:
             return False
         if self.premium_expires and self.premium_expires < timezone.now():
-            self.is_premium = False
-            self.save()
             return False
         return True
+
 
     @property
     def google_id_decrypte(self):

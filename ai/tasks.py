@@ -10,6 +10,7 @@ from .services import transcrire_video, generer_resume
 @shared_task
 def transcrire_video_task(video_id, langue="auto"):
     """Tache Celery pour transcrire une video."""
+    video = None
     try:
         video = Video.objects.get(id=video_id)
         chemin = video.file_path if video.file_path else None
@@ -25,18 +26,27 @@ def transcrire_video_task(video_id, langue="auto"):
                 video=video,
                 defaults={'text': texte, 'source': source, 'langue': langue}
             )
+            from quotas.services import consommer_quota
+            consommer_quota(video.user, 'transcriptions')
+        else:
+            Transcription.objects.update_or_create(
+                video=video,
+                defaults={'text': 'Transcription non disponible.', 'source': 'erreur', 'langue': langue}
+            )
     except Video.DoesNotExist:
         pass
     except Exception as e:
-        Transcription.objects.update_or_create(
-            video_id=video_id,
-            defaults={'text': '', 'source': 'erreur', 'langue': langue}
-        )
+        if video:
+            Transcription.objects.update_or_create(
+                video=video,
+                defaults={'text': f"Erreur: {str(e)}", 'source': 'erreur', 'langue': langue}
+            )
 
 
 @shared_task
 def resumer_video_task(video_id):
     """Tache Celery pour generer un resume."""
+    video = None
     try:
         video = Video.objects.get(id=video_id)
         texte, erreur = generer_resume(video)
@@ -46,15 +56,20 @@ def resumer_video_task(video_id):
                 video=video,
                 defaults={'text': texte}
             )
+            from quotas.services import consommer_quota
+            consommer_quota(video.user, 'summaries')
         else:
             Summary.objects.update_or_create(
                 video=video,
                 defaults={'text': f"Erreur: {erreur}"}
             )
+
     except Video.DoesNotExist:
         pass
     except Exception as e:
-        Summary.objects.update_or_create(
-            video_id=video_id,
-            defaults={'text': f"Erreur: {str(e)}"}
-        )
+        if video:
+            Summary.objects.update_or_create(
+                video=video,
+                defaults={'text': f"Erreur: {str(e)}"}
+            )
+

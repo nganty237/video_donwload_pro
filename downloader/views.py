@@ -54,10 +54,9 @@ def lancer_telechargement(request):
     from .tasks import telecharger_video_task
     task = telecharger_video_task.delay(video.id)
 
-    consommer_quota(request.user, 'downloads')
-
     # Audit log
     _log_audit(request.user, 'download', _get_ip(request), f'URL: {url}')
+
 
     return Response({
         'task_id': task.id,

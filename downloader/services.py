@@ -8,18 +8,10 @@ import yt_dlp
 from django.conf import settings
 
 
-# Patterns URL autorises (securite)
-ALLOWED_URL_PATTERNS = [
-    r'^https?://(www\.)?youtube\.com/',
-    r'^https?://(www\.)?youtu\.be/',
-    r'^https?://(www\.)?linkedin\.com/',
-    r'^https?://(www\.)?instagram\.com/',
-]
-
-
 def valider_url(url: str) -> bool:
     """Valide qu'une URL est autorisee (anti-injection)."""
-    return any(re.match(pattern, url) for pattern in ALLOWED_URL_PATTERNS)
+    patterns = getattr(settings, 'ALLOWED_URL_PATTERNS', [])
+    return any(re.match(pattern, url) for pattern in patterns)
 
 
 def detecter_plateforme(url: str) -> str:
@@ -35,7 +27,7 @@ def detecter_plateforme(url: str) -> str:
 
 def telecharger_video(url: str, quality: str, media_type: str, output_dir: str) -> dict:
     """Logique de telechargement via yt-dlp.
-    Retourne dict avec title, file_path, erreur.
+    Retourne dict avec title, file_path (relatif a MEDIA_ROOT), erreur.
     """
     os.makedirs(output_dir, exist_ok=True)
 
@@ -81,14 +73,25 @@ def telecharger_video(url: str, quality: str, media_type: str, output_dir: str) 
             elif filename.endswith('.webm'):
                 filename = filename.rsplit('.', 1)[0] + '.mp4'
 
+            # Stocker un chemin relatif a MEDIA_ROOT pour portabilite s'il se trouve dans MEDIA_ROOT
+            media_root_str = str(settings.MEDIA_ROOT)
+            norm_filename = os.path.normpath(filename)
+            norm_media_root = os.path.normpath(media_root_str)
+            if norm_filename.startswith(norm_media_root):
+                rel_filename = os.path.relpath(norm_filename, norm_media_root)
+            else:
+                rel_filename = filename
+
             return {
                 'title': title,
-                'file_path': filename,
+                'file_path': rel_filename,
                 'erreur': None,
             }
+
     except Exception as e:
         return {
             'title': '',
             'file_path': '',
             'erreur': str(e),
         }
+

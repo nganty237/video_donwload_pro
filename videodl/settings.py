@@ -165,17 +165,24 @@ CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
 
 # ---------------------------------------------------------------------------
-# Cache + Sessions (Redis)
+# Cache + Sessions (Redis avec fallback)
 # ---------------------------------------------------------------------------
+REDIS_URL = env('REDIS_URL', 'redis://localhost:6379/0')
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': REDIS_URL,
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            'IGNORE_EXCEPTIONS': True,
+        }
     }
 }
 
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
 SESSION_CACHE_ALIAS = 'default'
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
 
 # ---------------------------------------------------------------------------
 # CORS
@@ -199,11 +206,12 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
 
 # Content-Security-Policy (OWASP A05)
-# Autorise: self, Google OAuth, CDN Bootstrap, reseaux pub
+# Autorise: self, Google OAuth, CDN Bootstrap, Google Fonts
 CSP_DEFAULT_SRC = ("'self'",)
-CSP_SCRIPT_SRC = ("'self'", "https://accounts.google.com", "https://apis.google.com")
-CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com")
-CSP_IMG_SRC = ("'self'", "https://lh3.googleusercontent.com", "https://accounts.google.com")
+CSP_SCRIPT_SRC = ("'self'", "https://accounts.google.com", "https://apis.google.com", "https://cdn.jsdelivr.net")
+CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net")
+CSP_FONT_SRC = ("'self'", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com")
+CSP_IMG_SRC = ("'self'", "https://lh3.googleusercontent.com", "https://accounts.google.com", "data:")
 CSP_CONNECT_SRC = ("'self'",)
 CSP_FRAME_SRC = ("'self'", "https://accounts.google.com")
 
@@ -213,7 +221,7 @@ LOGGING = {
     'disable_existing_loggers': False,
     'formatters': {
         'audit': {
-            'format': '[{asctime}] {levelname} {message} - user={user} ip={ip}',
+            'format': '[{asctime}] {levelname} {message}',
             'style': '{',
         },
     },
