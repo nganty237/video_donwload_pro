@@ -8,8 +8,8 @@ from .models import Video, DownloadHistory
 class VideoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Video
-        fields = ['id', 'url', 'title', 'platform', 'quality', 'media_type', 'status', 'created_at']
-        read_only_fields = ['id', 'title', 'platform', 'status', 'created_at']
+        fields = ['id', 'url', 'title', 'platform', 'quality', 'media_type', 'status', 'file_token', 'created_at']
+        read_only_fields = ['id', 'title', 'platform', 'status', 'file_token', 'created_at']
 
 
 class DownloadRequestSerializer(serializers.Serializer):

@@ -17,6 +17,37 @@ from quotas.services import verifier_quota, consommer_quota
 from downloader.models import Video
 
 
+import uuid
+from downloader.services import valider_url, detecter_plateforme
+
+
+def _obtenir_video(user, data):
+    """Obtient une instance Video a partir de video_id ou url.
+    Retourne (video, message_erreur, status_code).
+    """
+    video_id = data.get('video_id')
+    url = data.get('url')
+
+    if video_id:
+        try:
+            return Video.objects.get(id=video_id, user=user), None, status.HTTP_200_OK
+        except Video.DoesNotExist:
+            return None, 'Video non trouvee.', status.HTTP_404_NOT_FOUND
+    elif url:
+        if not valider_url(url):
+            return None, 'URL non autorisee. Plateformes supportees : YouTube, LinkedIn, Instagram.', status.HTTP_400_BAD_REQUEST
+        video = Video.objects.filter(user=user, url=url).first()
+        if not video:
+            video = Video.objects.create(
+                user=user,
+                url=url,
+                platform=detecter_plateforme(url),
+                file_token=uuid.uuid4()
+            )
+        return video, None, status.HTTP_200_OK
+    return None, 'Veuillez indiquer un ID de video ou une URL.', status.HTTP_400_BAD_REQUEST
+
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def transcrire(request):
@@ -24,24 +55,20 @@ def transcrire(request):
     serializer = TranscriptionRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    video_id = serializer.validated_data['video_id']
-    langue = serializer.validated_data['langue']
+    video, err, err_status = _obtenir_video(request.user, serializer.validated_data)
+    if err:
+        return Response({'erreur': err}, status=err_status)
+
+    langue = serializer.validated_data.get('langue', 'auto')
 
     # Verifier quota
     ok, message = verifier_quota(request.user, 'transcriptions')
     if not ok:
         return Response({'erreur': message}, status=status.HTTP_403_FORBIDDEN)
 
-    try:
-        video = Video.objects.get(id=video_id, user=request.user)
-    except Video.DoesNotExist:
-        return Response({'erreur': 'Video non trouvee.'}, status=status.HTTP_404_NOT_FOUND)
-
     # Lancer tache asynchrone
     from .tasks import transcrire_video_task
     task = transcrire_video_task.delay(video.id, langue)
-
-    consommer_quota(request.user, 'transcriptions')
 
     return Response({
         'task_id': task.id,
@@ -57,22 +84,17 @@ def resumer(request):
     serializer = SummaryRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    video_id = serializer.validated_data['video_id']
+    video, err, err_status = _obtenir_video(request.user, serializer.validated_data)
+    if err:
+        return Response({'erreur': err}, status=err_status)
 
     ok, message = verifier_quota(request.user, 'summaries')
     if not ok:
         return Response({'erreur': message}, status=status.HTTP_403_FORBIDDEN)
 
-    try:
-        video = Video.objects.get(id=video_id, user=request.user)
-    except Video.DoesNotExist:
-        return Response({'erreur': 'Video non trouvee.'}, status=status.HTTP_404_NOT_FOUND)
-
     # Lance tache asynchrone
     from .tasks import resumer_video_task
     task = resumer_video_task.delay(video.id)
-
-    consommer_quota(request.user, 'summaries')
 
     return Response({
         'task_id': task.id,
@@ -88,17 +110,15 @@ def question_reponse(request):
     serializer = QARequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    video_id = serializer.validated_data['video_id']
+    video, err, err_status = _obtenir_video(request.user, serializer.validated_data)
+    if err:
+        return Response({'erreur': err}, status=err_status)
+
     question = serializer.validated_data['question']
 
     ok, message = verifier_quota(request.user, 'qa')
     if not ok:
         return Response({'erreur': message}, status=status.HTTP_403_FORBIDDEN)
-
-    try:
-        video = Video.objects.get(id=video_id, user=request.user)
-    except Video.DoesNotExist:
-        return Response({'erreur': 'Video non trouvee.'}, status=status.HTTP_404_NOT_FOUND)
 
     reponse, erreur = repondre_question(video, question)
 
@@ -127,16 +147,14 @@ def generer_quiz_view(request):
     serializer = QuizRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    video_id = serializer.validated_data['video_id']
+    video, err, err_status = _obtenir_video(request.user, serializer.validated_data)
+    if err:
+        return Response({'erreur': err}, status=err_status)
+
 
     ok, message = verifier_quota(request.user, 'quizzes')
     if not ok:
         return Response({'erreur': message}, status=status.HTTP_403_FORBIDDEN)
-
-    try:
-        video = Video.objects.get(id=video_id, user=request.user)
-    except Video.DoesNotExist:
-        return Response({'erreur': 'Video non trouvee.'}, status=status.HTTP_404_NOT_FOUND)
 
     quiz_data, erreur = generer_quiz(video)
 
@@ -155,6 +173,7 @@ def generer_quiz_view(request):
         'quiz_id': quiz.id,
         'questions': quiz_data,
     })
+
 
 
 @api_view(['POST'])
@@ -207,13 +226,33 @@ def resultat_transcription(request, video_id):
     """GET /api/transcribe/<video_id>/result/ - Recupere le resultat."""
     try:
         transcription = Transcription.objects.get(video_id=video_id)
+        if transcription.text and transcription.text.startswith("Erreur"):
+            return Response({'erreur': transcription.text})
         return Response({
             'text': transcription.text,
             'source': transcription.source,
             'langue': transcription.langue,
         })
     except Transcription.DoesNotExist:
-        # Verifier si tache en cours
+        try:
+            video = Video.objects.get(id=video_id, user=request.user)
+            return Response({'status': video.status}, status=status.HTTP_202_ACCEPTED)
+        except Video.DoesNotExist:
+            return Response({'erreur': 'Non trouve.'}, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def resultat_resume(request, video_id):
+    """GET /api/ai/summarize/<video_id>/result/ - Recupere le resume."""
+    try:
+        summary = Summary.objects.get(video_id=video_id)
+        if summary.text and summary.text.startswith("Erreur"):
+            return Response({'erreur': summary.text})
+        return Response({
+            'text': summary.text,
+        })
+    except Summary.DoesNotExist:
         try:
             video = Video.objects.get(id=video_id, user=request.user)
             return Response({'status': video.status}, status=status.HTTP_202_ACCEPTED)

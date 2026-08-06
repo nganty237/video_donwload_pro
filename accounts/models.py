@@ -29,10 +29,27 @@ class User(AbstractUser):
     premium_expires = models.DateTimeField(null=True, blank=True)
     consentement_cookies = models.BooleanField(default=False)
     consentement_date = models.DateTimeField(null=True, blank=True)
+    gemini_api_key_encrypted = models.CharField(max_length=500, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
+
+    def get_gemini_api_key(self):
+        """Dechiffre la cle API Gemini de l'utilisateur."""
+        if not self.gemini_api_key_encrypted:
+            return ''
+        try:
+            return _get_fernet().decrypt(self.gemini_api_key_encrypted.encode()).decode()
+        except Exception:
+            return self.gemini_api_key_encrypted
+
+    def set_gemini_api_key(self, raw_key):
+        """Chiffre et enregistre la cle API Gemini."""
+        if not raw_key:
+            self.gemini_api_key_encrypted = ''
+        else:
+            self.gemini_api_key_encrypted = _get_fernet().encrypt(raw_key.strip().encode()).decode()
 
     def __str__(self):
         return self.email
@@ -44,10 +61,9 @@ class User(AbstractUser):
         if not self.is_premium:
             return False
         if self.premium_expires and self.premium_expires < timezone.now():
-            self.is_premium = False
-            self.save()
             return False
         return True
+
 
     @property
     def google_id_decrypte(self):

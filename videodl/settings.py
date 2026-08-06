@@ -116,10 +116,6 @@ SOCIALACCOUNT_ADAPTER = 'accounts.adapters.CustomSocialAccountAdapter'
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
-        'APP': {
-            'client_id': env('GOOGLE_CLIENT_ID', ''),
-            'secret': env('GOOGLE_SECRET', ''),
-        },
         'SCOPE': ['profile', 'email'],
         'AUTH_PARAMS': {'access_type': 'offline'},
     }
@@ -163,19 +159,28 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
+CELERY_TASK_ALWAYS_EAGER = env('CELERY_ALWAYS_EAGER', 'True').lower() == 'true'
+CELERY_TASK_EAGER_PROPAGATES = True
 
 # ---------------------------------------------------------------------------
-# Cache + Sessions (Redis)
+# Cache + Sessions (Redis avec fallback)
 # ---------------------------------------------------------------------------
+REDIS_URL = env('REDIS_URL', 'redis://localhost:6379/0')
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': REDIS_URL,
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            'IGNORE_EXCEPTIONS': True,
+        }
     }
 }
 
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
 SESSION_CACHE_ALIAS = 'default'
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
 
 # ---------------------------------------------------------------------------
 # CORS
@@ -199,12 +204,13 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
 
 # Content-Security-Policy (OWASP A05)
-# Autorise: self, Google OAuth, CDN Bootstrap, reseaux pub
+# Autorise: self, Google OAuth, CDN Bootstrap, Google Fonts
 CSP_DEFAULT_SRC = ("'self'",)
-CSP_SCRIPT_SRC = ("'self'", "https://accounts.google.com", "https://apis.google.com")
-CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com")
-CSP_IMG_SRC = ("'self'", "https://lh3.googleusercontent.com", "https://accounts.google.com")
-CSP_CONNECT_SRC = ("'self'",)
+CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "https://accounts.google.com", "https://apis.google.com", "https://cdn.jsdelivr.net")
+CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net")
+CSP_FONT_SRC = ("'self'", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com")
+CSP_IMG_SRC = ("'self'", "https://lh3.googleusercontent.com", "https://accounts.google.com", "data:")
+CSP_CONNECT_SRC = ("'self'", "https://cdn.jsdelivr.net")
 CSP_FRAME_SRC = ("'self'", "https://accounts.google.com")
 
 # Audit logging (OWASP A09)
@@ -213,7 +219,7 @@ LOGGING = {
     'disable_existing_loggers': False,
     'formatters': {
         'audit': {
-            'format': '[{asctime}] {levelname} {message} - user={user} ip={ip}',
+            'format': '[{asctime}] {levelname} {message}',
             'style': '{',
         },
     },
@@ -266,10 +272,10 @@ FIELD_ENCRYPTION_KEY = env('FIELD_ENCRYPTION_KEY', '')  # Fernet key 32 bytes ba
 # ---------------------------------------------------------------------------
 DEFAULT_QUOTAS = {
     'downloads': 3,
-    'transcriptions': 2,
-    'summaries': 1,
-    'quizzes': 1,
-    'qa': 5,
+    'transcriptions': 3,
+    'summaries': 3,
+    'quizzes': 3,
+    'qa': 3,
 }
 
 # ---------------------------------------------------------------------------

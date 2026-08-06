@@ -140,3 +140,13 @@ def consentement_cookies(request):
     _log_audit(user, 'cookie_consent', ip, 'Consentement cookies accepte')
 
     return Response({'message': 'Consentement cookies enregistre.'})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def update_gemini_key(request):
+    """POST /api/accounts/me/gemini-key/ - Enregistre la cle API Gemini de l'utilisateur."""
+    api_key = request.data.get('gemini_api_key', '')
+    request.user.set_gemini_api_key(api_key)
+    request.user.save()
+    return Response({'message': 'Clé API Gemini personnelle enregistrée et chiffrée avec succès !'})

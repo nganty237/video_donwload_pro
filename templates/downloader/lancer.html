@@ -37,6 +37,15 @@
                     <button type="submit" class="btn btn-primary"><i class="bi bi-download"></i> Telecharger</button>
                 </form>
             </div>
+        <!-- Download Status Card -->
+        <div id="download-status" class="card shadow-sm mt-4 d-none">
+            <div class="card-body text-center p-4">
+                <div class="progress mb-3" style="height: 20px;">
+                    <div id="download-progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%;"></div>
+                </div>
+                <div id="download-status-text" class="fw-bold mb-3">Initialisation...</div>
+                <div id="download-file-btn-container"></div>
+            </div>
         </div>
     </div>
 </div>

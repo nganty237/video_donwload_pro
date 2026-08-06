@@ -5,22 +5,32 @@ from rest_framework import serializers
 from .models import Transcription, Summary, QAExchange, QuizResult
 
 
-class TranscriptionRequestSerializer(serializers.Serializer):
-    video_id = serializers.IntegerField()
+class BaseAIRequestSerializer(serializers.Serializer):
+    video_id = serializers.IntegerField(required=False, allow_null=True)
+    url = serializers.URLField(max_length=2000, required=False, allow_blank=True)
+
+
+    def validate(self, data):
+        if not data.get('video_id') and not data.get('url'):
+            raise serializers.ValidationError("Veuillez fournir un video_id ou une URL de video.")
+        return data
+
+
+class TranscriptionRequestSerializer(BaseAIRequestSerializer):
     langue = serializers.ChoiceField(choices=['auto', 'fr', 'en'], default='auto')
 
 
-class SummaryRequestSerializer(serializers.Serializer):
-    video_id = serializers.IntegerField()
+class SummaryRequestSerializer(BaseAIRequestSerializer):
+    pass
 
 
-class QARequestSerializer(serializers.Serializer):
-    video_id = serializers.IntegerField()
+class QARequestSerializer(BaseAIRequestSerializer):
     question = serializers.CharField(max_length=2000)
 
 
-class QuizRequestSerializer(serializers.Serializer):
-    video_id = serializers.IntegerField()
+class QuizRequestSerializer(BaseAIRequestSerializer):
+    pass
+
 
 
 class QuizValidateSerializer(serializers.Serializer):

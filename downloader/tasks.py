@@ -45,6 +45,9 @@ def telecharger_video_task(self, video_id):
                 video=video,
                 status='success',
             )
+            from quotas.services import consommer_quota
+            consommer_quota(video.user, 'downloads')
+
 
     except Video.DoesNotExist:
         pass

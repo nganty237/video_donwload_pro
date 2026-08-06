@@ -9,6 +9,7 @@ urlpatterns = [
     path('transcribe/', views.transcrire, name='transcrire'),
     path('transcribe/<int:video_id>/result/', views.resultat_transcription, name='resultat-transcription'),
     path('summarize/', views.resumer, name='resumer'),
+    path('summarize/<int:video_id>/result/', views.resultat_resume, name='resultat-resume'),
     path('qa/', views.question_reponse, name='qa'),
     path('quiz/generate/', views.generer_quiz_view, name='generer-quiz'),
     path('quiz/validate/', views.valider_quiz, name='valider-quiz'),

@@ -39,6 +39,30 @@
             </div>
         </div>
 
+        <!-- Cle API Gemini Personnel -->
+        <div class="card shadow-sm mb-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-key-fill me-1"></i> Clé API Gemini Personnelle (Usage IA Illimité)
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">
+                    Pour bénéficier des fonctionnalités IA (Résumé, Quiz, Q&A) en accès illimité sans dépendre des quotas partagés, renseignez votre clé gratuite Google Gemini.
+                </p>
+                <div class="mb-3">
+                    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn btn-sm btn-outline-info">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Obtenir ma clé gratuite sur Google AI Studio (10 secondes)
+                    </a>
+                </div>
+                <form id="gemini-key-form">
+                    <div class="input-group mb-2">
+                        <input type="password" id="gemini-key-input" class="form-control" placeholder="Collez votre clé AIzaSy..." value="{% if user.gemini_api_key_encrypted %}********{% endif %}">
+                        <button class="btn btn-primary" type="submit">Enregistrer ma clé</button>
+                    </div>
+                    <div id="gemini-key-status" class="small"></div>
+                </form>
+            </div>
+        </div>
+
         <!-- Actions RGPD -->
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-danger text-white">

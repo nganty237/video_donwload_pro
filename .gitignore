@@ -61,3 +61,9 @@ coverage.xml
 .pytest_cache/
 .cache/
 
+# FFmpeg binaries and zip
+ffmpeg.zip
+ffmpeg_bin/
+ffmpeg_temp/
+
+
